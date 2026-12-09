@@ -77,11 +77,18 @@ const App: () => React$Node = () => {
       <Text style={styles.instructions}>
         Extra data: {sharedExtraData ? JSON.stringify(sharedExtraData) : ''}
       </Text>
+      <Text style={styles.footer}>Built by the software factory</Text>
     </View>
   );
 };
 
 const styles = StyleSheet.create({
+  footer: {
+    position: 'absolute',
+    bottom: 16,
+    textAlign: 'center',
+    color: '#333333',
+  },
   container: {
     flex: 1,
     justifyContent: 'center',
