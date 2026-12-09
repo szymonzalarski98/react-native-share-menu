@@ -30,7 +30,10 @@ it("shows 'Nothing shared yet' on launch when no share arrives", () => {
   renderer.act(() => {
     tree = renderer.create(<App />);
   });
-  expect(JSON.stringify(tree.toJSON())).toContain('Nothing shared yet');
+  const json = JSON.stringify(tree.toJSON());
+  expect(json).toContain('Nothing shared yet');
+  expect(json.indexOf('React Native Share Menu')).toBeLessThan(json.indexOf('Nothing shared yet'));
+  expect(json.indexOf('Nothing shared yet')).toBeLessThan(json.indexOf('Shared type:'));
 });
 
 it("hides 'Nothing shared yet' after a text share", () => {
@@ -42,6 +45,16 @@ it("hides 'Nothing shared yet' after a text share", () => {
   });
   expect(JSON.stringify(tree.toJSON())).not.toContain('Nothing shared yet');
   expect(JSON.stringify(tree.toJSON())).toContain('Hello');
+});
+
+it("hides 'Nothing shared yet' after an accepted share with an empty mimeType", () => {
+  ShareMenu.getInitialShare.mockImplementationOnce(callback => callback({mimeType: '', data: 'x'}));
+
+  let tree;
+  renderer.act(() => {
+    tree = renderer.create(<App />);
+  });
+  expect(JSON.stringify(tree.toJSON())).not.toContain('Nothing shared yet');
 });
 
 it('displays an initial text share and removes its listener', () => {
