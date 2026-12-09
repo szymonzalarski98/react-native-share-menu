@@ -55,7 +55,7 @@ const App: () => React$Node = () => {
 
   return (
     <View style={styles.container}>
-      <Text style={styles.welcome}>React Native Share Menu</Text>
+      <Text style={styles.welcome}>Share Menu Example</Text>
       <Text style={styles.instructions}>Shared type: {sharedMimeType}</Text>
       <Text style={styles.instructions}>
         Shared text: {sharedMimeType === 'text/plain' ? sharedData : ''}
