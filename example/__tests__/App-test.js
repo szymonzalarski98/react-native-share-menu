@@ -23,6 +23,27 @@ it('renders correctly', () => {
   expect(ShareMenu.addNewShareListener).toHaveBeenCalled();
 });
 
+it("shows 'Nothing shared yet' on launch when no share arrives", () => {
+  ShareMenu.getInitialShare.mockImplementationOnce(callback => callback({data: null}));
+
+  let tree;
+  renderer.act(() => {
+    tree = renderer.create(<App />);
+  });
+  expect(JSON.stringify(tree.toJSON())).toContain('Nothing shared yet');
+});
+
+it("hides 'Nothing shared yet' after a text share", () => {
+  ShareMenu.getInitialShare.mockImplementationOnce(callback => callback({mimeType: 'text/plain', data: 'Hello'}));
+
+  let tree;
+  renderer.act(() => {
+    tree = renderer.create(<App />);
+  });
+  expect(JSON.stringify(tree.toJSON())).not.toContain('Nothing shared yet');
+  expect(JSON.stringify(tree.toJSON())).toContain('Hello');
+});
+
 it('displays an initial text share and removes its listener', () => {
   const remove = jest.fn();
   ShareMenu.getInitialShare.mockImplementationOnce(callback => callback({mimeType: 'text/plain', data: 'Hello'}));

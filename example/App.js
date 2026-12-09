@@ -24,6 +24,7 @@ const App: () => React$Node = () => {
   const [sharedData, setSharedData] = useState('');
   const [sharedMimeType, setSharedMimeType] = useState('');
   const [sharedExtraData, setSharedExtraData] = useState(null);
+  const [hasShared, setHasShared] = useState(false);
 
   const handleShare = useCallback((item: ?SharePayload) => {
     if (!item) {
@@ -39,6 +40,7 @@ const App: () => React$Node = () => {
     setSharedData(data);
     setSharedExtraData(item.extraData);
     setSharedMimeType(mimeType);
+    setHasShared(true);
   }, []);
 
   useEffect(() => {
@@ -56,6 +58,7 @@ const App: () => React$Node = () => {
   return (
     <View style={styles.container}>
       <Text style={styles.welcome}>React Native Share Menu</Text>
+      {!hasShared && <Text style={styles.instructions}>Nothing shared yet</Text>}
       <Text style={styles.instructions}>Shared type: {sharedMimeType}</Text>
       <Text style={styles.instructions}>
         Shared text: {sharedMimeType === 'text/plain' ? sharedData : ''}
