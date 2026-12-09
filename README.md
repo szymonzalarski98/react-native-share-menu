@@ -43,25 +43,34 @@ import React, { useState, useEffect, useCallback } from "react";
 import { AppRegistry, Text, View, Image, Button } from "react-native";
 import ShareMenu, { ShareMenuReactView } from "react-native-share-menu";
 
-type SharedItem = {
-  mimeType: string,
-  data: string,
-  extraData: any,
-};
+// iOS: { data: Array<{ mimeType, data }>, extraData?: Object }
+// Android: { mimeType, data: string } or, for several items, { mimeType, data: string[] }
+type SharedItem = { mimeType: string, data: string | string[] };
+type SharedPayload = SharedItem | { data: SharedItem[], extraData?: any };
 
 const Test = () => {
   const [sharedData, setSharedData] = useState(null);
   const [sharedMimeType, setSharedMimeType] = useState(null);
 
-  const handleShare = useCallback((item: ?SharedItem) => {
-    if (!item) {
+  const handleShare = useCallback((payload: ?SharedPayload) => {
+    if (!payload) {
       return;
     }
 
-    const { mimeType, data, extraData } = item;
+    // iOS wraps the items in an array, Android returns a single item
+    const item =
+      Array.isArray(payload.data) && typeof payload.mimeType !== "string"
+        ? payload.data[0]
+        : payload;
+    const { extraData } = payload;
 
-    setSharedData(data);
-    setSharedMimeType(mimeType);
+    if (!item || typeof item.mimeType !== "string") {
+      return;
+    }
+
+    // Android sets an array of strings when several items are shared
+    setSharedData(Array.isArray(item.data) ? item.data[0] : item.data);
+    setSharedMimeType(item.mimeType);
     // You can receive extra data from your custom Share View
     console.log(extraData);
   }, []);
@@ -88,7 +97,7 @@ const Test = () => {
     return <Text>Shared text: {sharedData}</Text>;
   }
 
-  if (sharedMimeType.startsWith("image/")) {
+  if (sharedMimeType && sharedMimeType.startsWith("image/")) {
     // The user shared an image
     return (
       <View>
@@ -112,9 +121,14 @@ const Share = () => {
   const [sharedMimeType, setSharedMimeType] = useState("");
 
   useEffect(() => {
-    ShareMenuReactView.data().then(({ mimeType, data }) => {
-      setSharedData(data);
-      setSharedMimeType(mimeType);
+    ShareMenuReactView.data().then(({ data }) => {
+      // The share extension only exists on iOS, where `data` is an array of items
+      const item = Array.isArray(data) ? data[0] : null;
+
+      if (item && typeof item.mimeType === "string") {
+        setSharedData(item.data);
+        setSharedMimeType(item.mimeType);
+      }
     });
   }, []);
 

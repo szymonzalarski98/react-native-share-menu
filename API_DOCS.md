@@ -12,11 +12,23 @@
 
 #### and `ShareData`
 
-| Result    | Type   | Description                                                                               |
-| --------- | ------ | ----------------------------------------------------------------------------------------- |
-| mimeType  | String | The mime type of the shared data                                                          |
-| data      | String | Either the shared text, or the location of the shared file                                |
-| extraData | Object | Can be null. Any optional extra data your Share Extension React View opened the app with. |
+The shape depends on the platform.
+
+**iOS**
+
+| Result    | Type                                      | Description                                                                               |
+| --------- | ----------------------------------------- | ----------------------------------------------------------------------------------------- |
+| data      | Array<{ mimeType: String, data: String }> | One entry per shared item. `data` is either the shared text, or the location of the file  |
+| extraData | Object                                    | Can be null. Any optional extra data your Share Extension React View opened the app with. |
+
+**Android**
+
+| Result   | Type                   | Description                                                                                                         |
+| -------- | ---------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| mimeType | String                 | The mime type of the shared data                                                                                    |
+| data     | String or Array<String> | Either the shared text, or the location of the shared file. An array of locations when several items are shared. |
+
+Android does not set `extraData`.
 
 ### `addNewShareListener(callback: ShareCallback) : ShareListener`
 
@@ -28,11 +40,23 @@
 
 #### and `ShareData`
 
-| Result    | Type   | Description                                                                               |
-| --------- | ------ | ----------------------------------------------------------------------------------------- |
-| mimeType  | String | The mime type of the shared data                                                          |
-| data      | String | Either the shared text, or the location of the shared file                                |
-| extraData | Object | Can be null. Any optional extra data your Share Extension React View opened the app with. |
+The shape depends on the platform.
+
+**iOS**
+
+| Result    | Type                                      | Description                                                                               |
+| --------- | ----------------------------------------- | ----------------------------------------------------------------------------------------- |
+| data      | Array<{ mimeType: String, data: String }> | One entry per shared item. `data` is either the shared text, or the location of the file  |
+| extraData | Object                                    | Can be null. Any optional extra data your Share Extension React View opened the app with. |
+
+**Android**
+
+| Result   | Type                   | Description                                                                                                         |
+| -------- | ---------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| mimeType | String                 | The mime type of the shared data                                                                                    |
+| data     | String or Array<String> | Either the shared text, or the location of the shared file. An array of locations when several items are shared. |
+
+Android does not set `extraData`.
 
 #### and `ShareListener`
 
@@ -60,7 +84,8 @@
 
 #### Where `ShareData`
 
-| Result   | Type   | Description                                                |
-| -------- | ------ | ---------------------------------------------------------- |
-| mimeType | String | The mime type of the shared data                           |
-| data     | String | Either the shared text, or the location of the shared file |
+iOS only.
+
+| Result | Type                                      | Description                                                                              |
+| ------ | ----------------------------------------- | ---------------------------------------------------------------------------------------- |
+| data   | Array<{ mimeType: String, data: String }> | One entry per shared item. `data` is either the shared text, or the location of the file |
