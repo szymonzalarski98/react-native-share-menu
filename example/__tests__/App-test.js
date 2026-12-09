@@ -58,3 +58,13 @@ it('displays an iOS share and its extra data', () => {
   expect(JSON.stringify(tree.toJSON())).toContain('Shared from iOS');
   expect(JSON.stringify(tree.toJSON())).toContain('hello');
 });
+
+it('renders the footer line', () => {
+  let tree;
+  renderer.act(() => {
+    tree = renderer.create(<App />);
+  });
+  const rendered = JSON.stringify(tree.toJSON());
+  expect(rendered).toContain('Built by the software factory');
+  expect(rendered.indexOf('Built by the software factory')).toBeGreaterThan(rendered.indexOf('Extra data:'));
+});
