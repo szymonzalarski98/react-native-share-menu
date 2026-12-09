@@ -67,6 +67,24 @@ it('README: Android flat initial share is shown', async () => {
   expect(text(tree)).toContain('Hello');
 });
 
+it('README: Android multi-share initial share shows the first item', async () => {
+  const shareMenu = {
+    getInitialShare: cb =>
+      cb({
+        mimeType: 'image/png',
+        data: ['file:///a.png', 'file:///b.png'],
+      }),
+    addNewShareListener: () => ({remove() {}}),
+  };
+  const {Test} = load(shareMenu, {});
+  let tree;
+  await renderer.act(async () => {
+    tree = renderer.create(React.createElement(Test));
+  });
+  expect(text(tree)).toContain('file:///a.png');
+  expect(text(tree)).not.toContain('file:///b.png');
+});
+
 it('README: Share extension (iOS data()) shows the text', async () => {
   const reactView = {
     data: () =>
