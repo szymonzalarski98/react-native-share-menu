@@ -106,3 +106,22 @@ it('shows one row per URI of an Android multi-share', () => {
   expect(JSON.stringify(tree.toJSON())).toContain('Shared items (2)');
   expect(sharedItemRows(tree)).toHaveLength(2);
 });
+
+it('previews the first image item even when a text item comes first', () => {
+  ShareMenu.getInitialShare.mockImplementationOnce(callback =>
+    callback({
+      data: [
+        {mimeType: 'text/plain', data: 'caption'},
+        {mimeType: 'image/png', data: 'file:///photo.png'},
+      ],
+    }),
+  );
+
+  let tree;
+  renderer.act(() => {
+    tree = renderer.create(<App />);
+  });
+  const images = tree.root.findAll(n => n.type === 'Image');
+  expect(images).toHaveLength(1);
+  expect(images[0].props.source).toEqual({uri: 'file:///photo.png'});
+});
