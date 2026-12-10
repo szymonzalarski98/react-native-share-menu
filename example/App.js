@@ -20,9 +20,23 @@ type SharePayload = {
   extraData?: {[string]: mixed},
 };
 
+const toSharedItems = (item: SharePayload): Array<SharedItem> => {
+  const {mimeType, data} = item;
+  if (Array.isArray(data)) {
+    if (typeof mimeType === 'string') {
+      return data
+        .filter(uri => typeof uri === 'string')
+        .map(uri => ({mimeType, data: uri}));
+    }
+    return data.filter(
+      entry => entry != null && typeof entry.mimeType === 'string',
+    );
+  }
+  return typeof mimeType === 'string' ? [{mimeType, data}] : [];
+};
+
 const App: () => React$Node = () => {
-  const [sharedData, setSharedData] = useState('');
-  const [sharedMimeType, setSharedMimeType] = useState('');
+  const [sharedItems, setSharedItems] = useState<Array<SharedItem>>([]);
   const [sharedExtraData, setSharedExtraData] = useState(null);
 
   const handleShare = useCallback((item: ?SharePayload) => {
@@ -30,15 +44,13 @@ const App: () => React$Node = () => {
       return;
     }
 
-    const sharedItem = Array.isArray(item.data) && typeof item.mimeType !== 'string' ? item.data[0] : item;
-    if (!sharedItem || typeof sharedItem.mimeType !== 'string') {
+    const items = toSharedItems(item);
+    if (items.length === 0) {
       return;
     }
-    const {mimeType, data} = sharedItem;
 
-    setSharedData(data);
+    setSharedItems(items);
     setSharedExtraData(item.extraData);
-    setSharedMimeType(mimeType);
   }, []);
 
   useEffect(() => {
@@ -53,25 +65,38 @@ const App: () => React$Node = () => {
     };
   }, [handleShare]);
 
+  const first = sharedItems[0] || {mimeType: '', data: ''};
+  const firstImage = sharedItems.find(i => i.mimeType.startsWith('image/'));
+
   return (
     <View style={styles.container}>
       <Text style={styles.welcome}>React Native Share Menu</Text>
-      <Text style={styles.instructions}>Shared type: {sharedMimeType}</Text>
       <Text style={styles.instructions}>
-        Shared text: {sharedMimeType === 'text/plain' ? sharedData : ''}
+        {`Shared items (${sharedItems.length})`}
+      </Text>
+      {sharedItems.map((sharedItem, index) => (
+        <View key={index} testID="shared-item">
+          <Text style={styles.instructions}>
+            {sharedItem.mimeType}: {sharedItem.data}
+          </Text>
+        </View>
+      ))}
+      <Text style={styles.instructions}>Shared type: {first.mimeType}</Text>
+      <Text style={styles.instructions}>
+        Shared text: {first.mimeType === 'text/plain' ? first.data : ''}
       </Text>
       <Text style={styles.instructions}>Shared image:</Text>
-      {sharedMimeType.startsWith('image/') && (
+      {firstImage && (
         <Image
           style={styles.image}
-          source={{uri: sharedData}}
+          source={{uri: firstImage.data}}
           resizeMode="contain"
         />
       )}
       <Text style={styles.instructions}>
         Shared file:{' '}
-        {sharedMimeType !== 'text/plain' && !sharedMimeType.startsWith('image/')
-          ? sharedData
+        {first.mimeType !== 'text/plain' && !first.mimeType.startsWith('image/')
+          ? first.data
           : ''}
       </Text>
       <Text style={styles.instructions}>
