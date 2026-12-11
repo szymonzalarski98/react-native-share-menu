@@ -2,7 +2,7 @@
  * @format
  */
 
-import 'react-native';
+import {Button, Image} from 'react-native';
 import React from 'react';
 import App from '../App';
 import ShareMenu from 'react-native-share-menu';
@@ -57,4 +57,60 @@ it('displays an iOS share and its extra data', () => {
   });
   expect(JSON.stringify(tree.toJSON())).toContain('Shared from iOS');
   expect(JSON.stringify(tree.toJSON())).toContain('hello');
+});
+
+it('renders a Clear button below the shared image label', () => {
+  let tree;
+  renderer.act(() => {
+    tree = renderer.create(<App />);
+  });
+  expect(tree.root.findByType(Button).props.title).toBe('Clear');
+  const json = JSON.stringify(tree.toJSON());
+  expect(json.indexOf('Clear')).toBeGreaterThan(json.indexOf('Shared image:'));
+  expect(json.indexOf('Clear')).toBeLessThan(json.indexOf('Shared file:'));
+});
+
+it('clears the shared type and text', () => {
+  ShareMenu.getInitialShare.mockImplementationOnce(callback => callback({mimeType: 'text/plain', data: 'Hello'}));
+
+  let tree;
+  renderer.act(() => {
+    tree = renderer.create(<App />);
+  });
+  expect(JSON.stringify(tree.toJSON())).toContain('Hello');
+  expect(JSON.stringify(tree.toJSON())).toContain('text/plain');
+
+  renderer.act(() => tree.root.findByType(Button).props.onPress());
+  expect(JSON.stringify(tree.toJSON())).not.toContain('Hello');
+  expect(JSON.stringify(tree.toJSON())).not.toContain('text/plain');
+});
+
+it('clears a shared file and its extra data', () => {
+  ShareMenu.getInitialShare.mockImplementationOnce(callback =>
+    callback({mimeType: 'application/pdf', data: 'file:///a.pdf', extraData: {from: 'iOS'}}),
+  );
+
+  let tree;
+  renderer.act(() => {
+    tree = renderer.create(<App />);
+  });
+  expect(JSON.stringify(tree.toJSON())).toContain('a.pdf');
+  expect(JSON.stringify(tree.toJSON())).toContain('iOS');
+
+  renderer.act(() => tree.root.findByType(Button).props.onPress());
+  expect(JSON.stringify(tree.toJSON())).not.toContain('a.pdf');
+  expect(JSON.stringify(tree.toJSON())).not.toContain('iOS');
+});
+
+it('clears a shared image', () => {
+  ShareMenu.getInitialShare.mockImplementationOnce(callback => callback({mimeType: 'image/png', data: 'file:///a.png'}));
+
+  let tree;
+  renderer.act(() => {
+    tree = renderer.create(<App />);
+  });
+  expect(tree.root.findAllByType(Image)).toHaveLength(1);
+
+  renderer.act(() => tree.root.findByType(Button).props.onPress());
+  expect(tree.root.findAllByType(Image)).toHaveLength(0);
 });

@@ -6,7 +6,7 @@
  * @flow strict-local
  */
 import React, {useState, useEffect, useCallback} from 'react';
-import {StyleSheet, Text, View, Image} from 'react-native';
+import {StyleSheet, Text, View, Image, Button} from 'react-native';
 import ShareMenu from 'react-native-share-menu';
 
 type SharedItem = {
@@ -41,6 +41,12 @@ const App: () => React$Node = () => {
     setSharedMimeType(mimeType);
   }, []);
 
+  const handleClear = useCallback(() => {
+    setSharedData('');
+    setSharedMimeType('');
+    setSharedExtraData(null);
+  }, []);
+
   useEffect(() => {
     ShareMenu.getInitialShare(handleShare);
   }, [handleShare]);
@@ -68,6 +74,7 @@ const App: () => React$Node = () => {
           resizeMode="contain"
         />
       )}
+      <Button title="Clear" onPress={handleClear} />
       <Text style={styles.instructions}>
         Shared file:{' '}
         {sharedMimeType !== 'text/plain' && !sharedMimeType.startsWith('image/')
