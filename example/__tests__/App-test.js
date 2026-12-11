@@ -23,6 +23,16 @@ it('renders correctly', () => {
   expect(ShareMenu.addNewShareListener).toHaveBeenCalled();
 });
 
+it('renders the title above the existing content', () => {
+  let tree;
+  renderer.act(() => {
+    tree = renderer.create(<App />);
+  });
+  const texts = tree.root.findAllByType('Text');
+  expect(texts[0].props.children).toBe('Share Menu example');
+  expect(texts[1].props.children).toBe('React Native Share Menu');
+});
+
 it('displays an initial text share and removes its listener', () => {
   const remove = jest.fn();
   ShareMenu.getInitialShare.mockImplementationOnce(callback => callback({mimeType: 'text/plain', data: 'Hello'}));
