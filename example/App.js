@@ -55,28 +55,32 @@ const App: () => React$Node = () => {
 
   return (
     <View style={styles.container}>
-      <Text style={styles.welcome}>React Native Share Menu</Text>
-      <Text style={styles.instructions}>Shared type: {sharedMimeType}</Text>
-      <Text style={styles.instructions}>
-        Shared text: {sharedMimeType === 'text/plain' ? sharedData : ''}
-      </Text>
-      <Text style={styles.instructions}>Shared image:</Text>
-      {sharedMimeType.startsWith('image/') && (
-        <Image
-          style={styles.image}
-          source={{uri: sharedData}}
-          resizeMode="contain"
-        />
-      )}
-      <Text style={styles.instructions}>
-        Shared file:{' '}
-        {sharedMimeType !== 'text/plain' && !sharedMimeType.startsWith('image/')
-          ? sharedData
-          : ''}
-      </Text>
-      <Text style={styles.instructions}>
-        Extra data: {sharedExtraData ? JSON.stringify(sharedExtraData) : ''}
-      </Text>
+      <Text style={styles.title}>Share Menu example</Text>
+      <View style={styles.content}>
+        <Text style={styles.welcome}>React Native Share Menu</Text>
+        <Text style={styles.instructions}>Shared type: {sharedMimeType}</Text>
+        <Text style={styles.instructions}>
+          Shared text: {sharedMimeType === 'text/plain' ? sharedData : ''}
+        </Text>
+        <Text style={styles.instructions}>Shared image:</Text>
+        {sharedMimeType.startsWith('image/') && (
+          <Image
+            style={styles.image}
+            source={{uri: sharedData}}
+            resizeMode="contain"
+          />
+        )}
+        <Text style={styles.instructions}>
+          Shared file:{' '}
+          {sharedMimeType !== 'text/plain' &&
+          !sharedMimeType.startsWith('image/')
+            ? sharedData
+            : ''}
+        </Text>
+        <Text style={styles.instructions}>
+          Extra data: {sharedExtraData ? JSON.stringify(sharedExtraData) : ''}
+        </Text>
+      </View>
     </View>
   );
 };
@@ -84,9 +88,20 @@ const App: () => React$Node = () => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+    backgroundColor: '#F5FCFF',
+  },
+  title: {
+    fontSize: 24,
+    fontWeight: 'bold',
+    textAlign: 'center',
+    marginTop: 48,
+    color: '#333333',
+  },
+  content: {
+    flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: '#F5FCFF',
+    alignSelf: 'stretch',
   },
   welcome: {
     fontSize: 20,
