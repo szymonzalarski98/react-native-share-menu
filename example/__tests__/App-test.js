@@ -85,6 +85,23 @@ it('clears the shared type and text', () => {
   expect(JSON.stringify(tree.toJSON())).not.toContain('text/plain');
 });
 
+it('clears a shared file and its extra data', () => {
+  ShareMenu.getInitialShare.mockImplementationOnce(callback =>
+    callback({mimeType: 'application/pdf', data: 'file:///a.pdf', extraData: {from: 'iOS'}}),
+  );
+
+  let tree;
+  renderer.act(() => {
+    tree = renderer.create(<App />);
+  });
+  expect(JSON.stringify(tree.toJSON())).toContain('a.pdf');
+  expect(JSON.stringify(tree.toJSON())).toContain('iOS');
+
+  renderer.act(() => tree.root.findByType(Button).props.onPress());
+  expect(JSON.stringify(tree.toJSON())).not.toContain('a.pdf');
+  expect(JSON.stringify(tree.toJSON())).not.toContain('iOS');
+});
+
 it('clears a shared image', () => {
   ShareMenu.getInitialShare.mockImplementationOnce(callback => callback({mimeType: 'image/png', data: 'file:///a.png'}));
 
